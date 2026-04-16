@@ -40,10 +40,32 @@ struct SourcesList: View {
                 .padding(.vertical)
             
             HStack {
-                GalleryVideoPicker(spatialVideosOnly: false) { item in
-                    appState.applyFormatOptions(from: item)
-                    appState.selectedItem = item
+                Menu {
+                    Button("LG 4K 3D Demo Fantasy World") {
+                        if let item = makeTestPackItem(
+                            fileName: "LG 4K 3D Demo Fantasy World",
+                            title: "LG 4K 3D Demo Fantasy World",
+                            framePacking: .sideBySide(baseline: 60, horizontalDisparity: 0)
+                        ) {
+                            appState.applyFormatOptions(from: item)
+                            appState.selectedItem = item
+                        }
+                    }
+
+                    Button("Mandalorian Trailer SBS") {
+                        if let item = makeTestPackItem(
+                            fileName: "The-Mandalorian-and-Grogu_TLR-4_3D-SBS_3840x804_AVC_420_8bit_DTS-HD-MA_AC3_51-thedigitaltheater",
+                            title: "The Mandalorian and Grogu Trailer",
+                            framePacking: .sideBySide(baseline: 60, horizontalDisparity: 0)
+                        ) {
+                            appState.applyFormatOptions(from: item)
+                            appState.selectedItem = item
+                        }
+                    }
+                } label: {
+                    Label("Test Pack", systemImage: "shippingbox.fill")
                 }
+                .buttonStyle(.bordered)
                 
                 FilePicker() { item in
                     appState.applyFormatOptions(from: item)
@@ -161,6 +183,28 @@ struct SourcesList: View {
                 dismissWindow()
             }
         }
+    }
+
+    /// Builds a VideoItem from one of the local test-pack files bundled with the app.
+    /// - Parameters:
+    ///   - fileName: file name in the app bundle without extension.
+    ///   - title: user-facing title shown in the UI.
+    ///   - framePacking: default frame packing to apply.
+    /// - Returns: a VideoItem if the file exists in the app bundle.
+    private func makeTestPackItem(fileName: String, title: String, framePacking: VideoItem.FramePacking) -> VideoItem? {
+        guard let url = Bundle.main.url(forResource: fileName, withExtension: "mp4") else {
+            return nil
+        }
+
+        return VideoItem(
+            metadata: [
+                .commonIdentifierTitle: title,
+                .commonIdentifierDescription: "Bundled local test-pack media"
+            ],
+            url: url,
+            projection: .rectangular,
+            framePacking: framePacking
+        )
     }
     
 }
